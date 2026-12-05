@@ -20,13 +20,19 @@
 #define QOI_NO_STDIO
 #include <qoi/qoi.h>
 
-#ifdef TCOM_READABLE
-#include "tcom_readable.c"
-#else
-#include "tcom.c"
-#define read_le G
-#define write_le W
-#endif
+#include "tcom.h"
+
+static unsigned read_le(const unsigned char *bytes, unsigned count) {
+    unsigned value = 0;
+    for (unsigned i = 0; i < count; ++i)
+        value |= (unsigned)bytes[i] << (8 * i);
+    return value;
+}
+
+static void write_le(unsigned char *bytes, unsigned count, unsigned value) {
+    for (unsigned i = 0; i < count; ++i)
+        bytes[i] = (unsigned char)(value >> (8 * i));
+}
 
 enum OutputFormat {
     OUTPUT_UNKNOWN,
@@ -694,7 +700,7 @@ int wmain(int argc, wchar_t **argv) {
             goto done;
         }
         error = "Invalid TCOM header";
-        capacity = tcom(input_data, input_size, NULL, 0, dimensions, 1);
+        capacity = tcom_words(input_data, input_size, NULL, 0, dimensions, 1);
         if (!capacity) {
             goto done;
         }
@@ -703,13 +709,11 @@ int wmain(int argc, wchar_t **argv) {
         if (!read_image(argv[2], &input_data, dimensions, &input_size)) {
             goto done;
         }
-        size_t pixels = input_size / dimensions[2];
-        size_t max_bytes_per_pixel = dimensions[2] == 4 ? 5 : 4;
         error = "Image is too large";
-        if (pixels > (SIZE_MAX - 32) / max_bytes_per_pixel) {
+        if (input_size > (SIZE_MAX - 16) / 2) {
             goto done;
         }
-        capacity = pixels * max_bytes_per_pixel + 32;
+        capacity = 16 + 2 * input_size;
     }
     error = "Not enough memory";
     result_data = malloc(capacity);
@@ -717,7 +721,7 @@ int wmain(int argc, wchar_t **argv) {
         goto done;
     }
     error = "Invalid or truncated TCOM data";
-    result_size = tcom(input_data, input_size, result_data, capacity, dimensions, decode);
+    result_size = tcom_words(input_data, input_size, result_data, capacity, dimensions, decode);
     if (!result_size) {
         if (!decode) {
             error = "Could not encode the image";
