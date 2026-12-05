@@ -2,6 +2,8 @@
 
 A very fast, tiny lossless image codec.
 
+Formally verified using CBMC, Why3, and Frama-C WP for exact losslessness and buffer safety.
+
 ## CLI
 
 Use `pack` to encode and `unpack` to decode. `unpack` decodes into a PNG by default.
@@ -17,7 +19,7 @@ The Windows CMake build uses `clang-cl`, libpng, and zlib. [Build instructions](
 
 ## Benchmarks
 
-Drop the extracted 640-image folder onto `benchmark.cmd`, or open it and paste the path. fpng requires SSE4.1 and PCLMUL. [Download the ZIP (487 MB)](https://github.com/OzzyMitchell/tinycodec/releases/download/Benchmark-640-images/tinycodec-benchmark-640.zip) · [Benchmark instructions](benchmarks/benchmarks.md#run-the-640-image-benchmark)
+Drop the extracted 640 image folder onto `benchmark.cmd`, or open it and paste the path. fpng requires SSE4.1 and PCLMUL. [Download the ZIP (487 MB)](https://github.com/OzzyMitchell/tinycodec/releases/download/Benchmark-640-images/tinycodec-benchmark-640.zip) · [Benchmark instructions](benchmarks/benchmarks.md#run-the-640-image-benchmark)
 
 Both comparisons used a Ryzen 9 9950X3D with one thread and one repetition per image.
 
